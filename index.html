@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Calendar - Bootstrap Style</title>
+    
+    <!-- Bootstrap 5 CSS (works with Bootstrap 3 styling) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .calendar-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.3),
+                0 0 0 1px rgba(255,255,255,0.1),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .calendar-header {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calendar-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="a" cx="50%" cy="50%"><stop offset="0%" stop-color="%23ffffff" stop-opacity="0.1"/><stop offset="100%" stop-color="%23ffffff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" fill="url(%23a)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .month-year {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .calendar-grid {
+            padding: 30px;
+        }
+
+        .days-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .day-header {
+            text-align: center;
+            font-weight: 600;
+            color: rgba(255,255,255,0.9);
+            font-size: 0.95rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            padding: 12px 8px;
+        }
+
+        .dates-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+        }
+
+        .date-cell {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 8px 25px rgba(0,0,0,0.15),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        .date-cell:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.3),
+                0 0 0 1px rgba(255,255,255,0.3),
+                inset 0 1px 0 rgba(255,255,255,0.4);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .date-cell.today {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            box-shadow: 
+                0 15px 35px rgba(255,107,107,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.6);
+            transform: scale(1.05);
+        }
+
+        .date-cell.today:hover {
+            transform: translateY(-8px) scale(1.1);
+            box-shadow: 
+                0 25px 50px rgba(255,107,107,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.8);
+        }
+
+        .date-cell.other-month {
+            color: rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .date-cell.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: #4ecdc4;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(78,205,196,0.6);
+        }
+
+        .date-number {
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            .month-year {
+                font-size: 2rem;
+            }
+            
+            .calendar-grid {
+                padding: 20px;
+            }
+        }
+
+        /* 3D Flip Animation */
+        .date-cell.flipping {
+            animation: flip3D 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes flip3D {
+            0% { transform: perspective(400px) rotateY(0deg); }
+            50% { transform: perspective(400px) rotateY(90deg); }
+            100% { transform: perspective(400px) rotateY(180deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <button class="nav-btn" id="prevMonth">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                    </div>
+                    <div class="col">
+                        <div class="month-year" id="currentMonthYear"></div>
+                    </div>
+                    <div class="col-auto">
+                        <button class="nav-btn" id="nextMonth">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="calendar-grid">
+                <div class="days-header">
+                    <div class="day-header">Sun</div>
+                    <div class="day-header">Mon</div>
+                    <div class="day-header">Tue</div>
+                    <div class="day-header">Wed</div>
+                    <div class="day-header">Thu</div>
+                    <div class="day-header">Fri</div>
+                    <div class="day-header">Sat</div>
+                </div>
+                
+                <div class="dates-grid" id="calendarDates"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        class Calendar3D {
+            constructor() {
+                this.currentDate = new Date();
+                this.currentMonth = this.currentDate.getMonth();
+                this.currentYear = this.currentDate.getFullYear();
+                this.init();
+            }
+
+            init() {
+                this.render();
+                this.attachEvents();
+            }
+
+            attachEvents() {
+                document.getElementById('prevMonth').addEventListener('click', () => {
+                    this.currentMonth--;
+                    if (this.currentMonth < 0) {
+                        this.currentMonth = 11;
+                        this.currentYear--;
+                    }
+                    this.render();
+                });
+
+                document.getElementById('nextMonth').addEventListener('click', () => {
+                    this.currentMonth++;
+                    if (this.currentMonth > 11) {
+                        this.currentMonth = 0;
+                        this.currentYear++;
+                    }
+                    this.render();
+                });
+            }
+
+            render() {
+                this.updateHeader();
+                this.generateCalendar();
+            }
+
+            updateHeader() {
+                const months = [
+                    'January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December'
+                ];
+                document.getElementById('currentMonthYear').textContent = 
+                    `${months[this.currentMonth]} ${this.currentYear}`;
+            }
+
+            generateCalendar() {
+                const calendarDates = document.getElementById('calendarDates');
+                const firstDay = new Date(this.currentYear, this.currentMonth, 1).getDay();
+                const daysInMonth = new Date(this.currentYear, this.currentMonth + 1, 0).getDate();
+                const daysInPrevMonth = new Date(this.currentYear, this.currentMonth, 0).getDate();
+
+                let calendarHTML = '';
+
+                // Previous month days
+                for (let i = firstDay - 1; i >= 0; i--) {
+                    calendarHTML += this.createDateCell(
+                        daysInPrevMonth - i, true
+                    );
+                }
+
+                // Current month days
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const isToday = day === new Date().getDate() &&
+                                   this.currentMonth === new Date().getMonth() &&
+                                   this.currentYear === new Date().getFullYear();
+                    calendarHTML += this.createDateCell(day, false, isToday);
+                }
+
+                // Next month days
+                const remainingCells = 42 - (firstDay + daysInMonth); // 6 rows total
+                for (let i = 1; i <= remainingCells; i++) {
+                    calendarHTML += this.createDateCell(i, true);
+                }
+
+                calendarDates.innerHTML = calendarHTML;
+            }
+
+            createDateCell(day, isOtherMonth, isToday = false) {
+                const classes = ['date-cell'];
+                if (isOtherMonth) classes.push('other-month');
+                if (isToday) classes.push('today');
+                if (Math.random() > 0.8) classes.push('has-event'); // Random events
+
+                return `
+                    <div class="${classes.join(' ')}" data-day="${day}">
+                        <span class="date-number">${day}</span>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize calendar when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new Calendar3D();
+        });
+
+        // Add click interactions to date cells
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.date-cell')) {
+                const cell = e.target.closest('.date-cell');
+                cell.classList.add('flipping');
+                setTimeout(() => {
+                    cell.classList.remove('flipping');
+                    alert(`Selected date: ${cell.dataset.day}`);
+                }, 300);
+            }
+        });
+    </script>
+</body>
+</html>
